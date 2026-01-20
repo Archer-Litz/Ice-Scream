@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Grimório F&M - Hub Jujutsu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- ESTILOS GERAIS --- */
+        :root {
+            --bg-deep: #0a0a0c;
+            --panel-bg: #141416;
+            --accent-gold: #c5a059;
+            --jjk-red: #9e0000;
+            --energy-blue: #00e5ff;
+            --soul-purple: #9c27b0;
+            --text-main: #e0e0e0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg-deep); color: var(--text-main);
+            font-family: 'Inter', sans-serif; margin: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center;
+            background-image: radial-gradient(circle at center, #1a1a1d 0%, #000 100%);
+            min-height: 100vh;
+        }
+        h1, h2, h3, .cinzel { font-family: 'Cinzel', serif; letter-spacing: 1px; color: var(--accent-gold); margin: 0; }
+       
+        /* DASHBOARD */
+        #dashboard-view { width: 100%; max-width: 1200px; padding: 40px 20px; flex: 1; }
+        .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid #333; padding-bottom: 20px; }
+        .btn-novo { background: #5a189a; color: white; border: none; padding: 10px 20px; font-family: 'Cinzel'; cursor: pointer; transition: 0.3s; box-shadow: 0 0 10px rgba(90, 24, 154, 0.4); }
+        .btn-novo:hover { background: #7b2cbf; box-shadow: 0 0 15px rgba(123, 44, 191, 0.6); }
+        .grid-feiticeiros { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        .card-feiticeiro { background: #111; border: 1px solid #333; display: flex; position: relative; transition: 0.3s; height: 140px; overflow: hidden; border-radius: 4px; }
+        .card-feiticeiro:hover { border-color: var(--accent-gold); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .card-img { width: 110px; background: #000; object-fit: cover; border-right: 1px solid #222; }
+        .card-info { padding: 15px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-name { font-family: 'Cinzel'; color: white; font-size: 16px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-class { color: #888; font-size: 11px; text-transform: uppercase; margin-top: 5px; }
+        .card-date { color: #444; font-size: 10px; margin-top: auto; margin-bottom: 5px; }
+        .btn-acessar { background: #5a189a; color: white; border: none; padding: 6px 12px; font-size: 10px; cursor: pointer; text-transform: uppercase; align-self: flex-end; font-weight: bold; letter-spacing: 0.5px; }
+        .btn-delete { position: absolute; top: 5px; right: 5px; background: none; border: none; color: #444; cursor: pointer; font-size: 16px; z-index: 2; }
+        .btn-delete:hover { color: var(--jjk-red); }
+        /* FICHA TÉCNICA */
+        #sheet-view { display: none; width: 100%; max-width: 1200px; padding: 20px; padding-bottom: 100px; }
+        .nav-bar { width: 100%; display: flex; justify-content: space-between; margin-bottom: 20px; background: #000; padding: 10px 20px; border: 1px solid var(--accent-gold); }
+        .btn-nav { background: transparent; border: 1px solid #444; color: #aaa; padding: 8px 15px; cursor: pointer; font-family: 'Cinzel'; font-size: 12px; transition: 0.2s; }
+        .btn-nav:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+        .btn-save { border-color: #2e7d32; color: #4caf50; }
+        .btn-save:hover { background: #1b5e20; color: white; }
+        /* ABAS INTERNAS DA FICHA */
+        .sheet-tabs { display: flex; gap: 5px; margin-bottom: 20px; border-bottom: 1px solid #333; }
+        .tab-btn { background: #141416; border: 1px solid #333; border-bottom: none; color: #888; padding: 10px 20px; cursor: pointer; font-family: 'Cinzel'; font-size: 12px; transition: 0.3s; flex: 1; }
+        .tab-btn:hover { background: #1f1f22; color: #ccc; }
+        .tab-btn.active { background: var(--accent-gold); color: #000; font-weight: bold; border-color: var(--accent-gold); }
+       
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        /* HEADER E STATUS */
+        .ficha-container { width: 100%; display: flex; flex-direction: column; gap: 20px; }
+        .header { display: grid; grid-template-columns: 220px 1fr; gap: 20px; background: var(--panel-bg); padding: 20px; border: 1px solid var(--accent-gold); margin-bottom: 20px; }
+        .foto-container { width: 100%; height: 250px; background: #000; border: 1px solid #333; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+        .foto-container img { width: 100%; height: 100%; object-fit: cover; }
+        .info-geral { display: flex; flex-direction: column; gap: 12px; }
+        .grid-topo, .grid-meio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .input-wrap-header { display: flex; flex-direction: column; border-bottom: 1px solid #444; }
+        .input-wrap-header label { font-size: 10px; color: var(--accent-gold); font-weight: bold; margin-bottom: 2px; }
+        .input-line { background: transparent; border: none; color: white; font-family: 'Cinzel', serif; padding: 6px 0; width: 100%; font-size: 15px; outline: none; }
+        select.input-line { background: #111; cursor: pointer; }
+        .status-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 10px; }
+        .status-box { background: #000; padding: 12px 5px; border: 1px solid #333; text-align: center; border-radius: 4px; }
+        .status-label { font-size: 9px; color: #666; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+        .status-box input { background: none; border: none; color: var(--accent-gold); text-align: center; font-size: 20px; font-weight: bold; width: 100%; outline: none; }
+        .status-val { font-size: 20px; color: var(--accent-gold); font-weight: bold; }
+        /* ATRIBUTOS E RESISTÊNCIAS */
+        .attr-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; }
+        .attr-card { background: #111; border: 1px solid #333; padding: 15px 5px; text-align: center; border-radius: 4px; border-bottom: 2px solid var(--accent-gold); }
+        .attr-input { width: 100%; background: transparent; border: none; color: white; font-size: 36px; text-align: center; font-weight: bold; font-family: 'Cinzel', serif; outline: none; }
+        .attr-mod { font-size: 20px; color: var(--accent-gold); font-weight: bold; display: block; margin-top: 5px; }
+        .save-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+        .save-card { background: #0a0a0c; border: 1px solid #333; padding: 10px; text-align: center; border-bottom: 2px solid var(--jjk-red); }
+        .save-card.soul { border-bottom-color: var(--soul-purple); }
+        /* LAYOUT PRINCIPAL */
+        .main-body { display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+        .pericias-panel { background: var(--panel-bg); border: 1px solid #333; padding: 20px; height: fit-content; }
+        .pericia-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .pericia-table th { color: var(--accent-gold); border-bottom: 1px solid var(--accent-gold); text-align: left; padding: 10px 5px; font-size: 11px; }
+        .pericia-table td { padding: 6px 4px; border-bottom: 1px solid #222; }
+        .attr-tag { color: #555; font-size: 9px; margin-left: 5px; font-weight: bold; }
+        /* BARRAS E COMBATE */
+        .bars-section { background: #0e0e10; padding: 20px; border: 1px solid #333; display: flex; flex-direction: column; gap: 15px; border-left: 4px solid var(--jjk-red); margin-bottom: 20px; }
+        .bar-header { display: flex; justify-content: space-between; align-items: end; margin-bottom: 8px; font-size: 13px; font-weight: bold; }
+        .inputs-bar { display: flex; align-items: center; gap: 5px; }
+        .inputs-bar input { width: 65px; background: #000; border: 1px solid #444; color: white; text-align: center; font-weight: bold; padding: 4px; font-size: 14px; }
+        .progress-bg { height: 22px; background: #000; border: 1px solid #444; border-radius: 3px; overflow: hidden; position: relative; }
+        .progress-fill { height: 100%; width: 100%; transition: width 0.4s ease-out; }
+        .hp-fill { background: linear-gradient(90deg, #600, var(--jjk-red)); box-shadow: 0 0 10px rgba(158, 0, 0, 0.5); }
+        .en-fill { background: linear-gradient(90deg, #004, var(--energy-blue)); box-shadow: 0 0 10px rgba(0, 229, 255, 0.5); }
+        .sl-fill { background: linear-gradient(90deg, #303, var(--soul-purple)); box-shadow: 0 0 10px rgba(156, 39, 176, 0.5); }
+        /* CALCULADORA DE ACERTO */
+        .acerto-panel { background: #0e0e10; border: 1px solid #333; margin-bottom: 20px; padding: 15px; border-left: 4px solid var(--accent-gold); }
+        .acerto-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 10px; }
+        .acerto-card { background: #151515; border: 1px solid #222; padding: 10px; border-radius: 4px; display: flex; flex-direction: column; align-items: center; }
+        .acerto-val { font-family: 'Cinzel'; font-size: 28px; color: var(--accent-gold); font-weight: bold; margin: 5px 0; text-shadow: 0 0 5px rgba(197, 160, 89, 0.3); }
+        .acerto-opts { font-size: 10px; color: #888; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+        .acerto-opts label { display: flex; justify-content: space-between; cursor: pointer; }
+        .acerto-opts input { cursor: pointer; }
+        .quick-rules { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #333; display: flex; justify-content: space-between; font-size: 10px; color: #666; }
+        .rule-tag { background: #222; padding: 2px 6px; border-radius: 3px; }
+        .rds-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 15px; background: #050505; }
+        .rds-item { display: flex; align-items: center; justify-content: space-between; background: #111; padding: 5px 10px; border: 1px solid #222; border-radius: 3px; }
+        .rds-item label { font-size: 10px; color: #888; font-weight: bold; margin-right: 5px; }
+        .rds-item input { width: 35px; background: transparent; border: none; color: var(--accent-gold); text-align: right; font-size: 14px; font-weight: bold; outline: none; }
+        /* TABELAS E SEÇÕES */
+        .sheet-section { border: 1px solid var(--accent-gold); background: #0e0e10; margin-bottom: 25px; }
+        .sheet-header { background: #1a1a1d; padding: 12px; border-bottom: 1px solid var(--accent-gold); font-size: 14px; font-weight: bold; color: var(--accent-gold); display: flex; justify-content: space-between; align-items: center; }
+        .skill-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .skill-table th { background: #000; color: #666; font-size: 10px; padding: 10px; text-align: left; text-transform: uppercase; border-bottom: 1px solid #222; }
+        .skill-table td { border-bottom: 1px solid #222; vertical-align: top; padding: 0; }
+        .skill-table input, .skill-table textarea { width: 100%; background: transparent; border: none; padding: 10px; color: #eee; outline: none; font-size: 13px; font-family: 'Inter'; resize: none; }
+        .skill-table textarea { height: 40px; }
+        .btn-help { background: #333; color: white; border-radius: 50%; width: 20px; height: 20px; border: none; font-size: 12px; cursor: pointer; margin-left: 10px; }
+        .btn-help:hover { background: var(--accent-gold); color: black; }
+        /* DADOS E LOG */
+        .dice-float { position: fixed; bottom: 20px; right: 20px; background: #000; border: 2px solid var(--accent-gold); padding: 10px; border-radius: 10px; display: flex; flex-direction: column; width: 320px; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.8); display: none; }
+        .dice-controls { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+        .dice-btn { background: #1a1a1d; color: #fff; border: 1px solid #444; padding: 8px 10px; cursor: pointer; font-family: 'Cinzel'; font-weight: bold; font-size: 12px; transition: 0.2s; flex: 1; }
+        .dice-btn:hover { border-color: var(--accent-gold); color: var(--accent-gold); background: #000; }
+        .dice-log { height: 120px; overflow-y: auto; background: #111; border: 1px solid #333; padding: 8px; font-size: 12px; color: #aaa; scrollbar-width: thin; }
+        .log-entry { margin-bottom: 4px; border-bottom: 1px solid #222; padding-bottom: 2px; }
+        .log-entry strong { color: var(--accent-gold); }
+        .log-crit { color: #4caf50; } .log-fumble { color: var(--jjk-red); }
+        /* MODAL REGRAS */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; display: none; justify-content: center; align-items: center; }
+        .modal-content { background: #141416; border: 1px solid var(--accent-gold); width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; padding: 25px; position: relative; box-shadow: 0 0 50px rgba(197, 160, 89, 0.2); }
+        .modal-close { position: absolute; top: 10px; right: 10px; background: none; border: none; color: #666; font-size: 20px; cursor: pointer; }
+        .modal-content h3 { border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 15px; }
+        .modal-content p, .modal-content li { font-size: 14px; line-height: 1.6; color: #ccc; }
+        .modal-content strong { color: var(--accent-gold); }
+        /* OUTROS */
+        .notes-area { width: 100%; height: 200px; background: #0e0e10; border: none; color: #ddd; padding: 15px; resize: vertical; outline: none; font-size: 14px; line-height: 1.6; }
+        .inv-status { font-size: 11px; background: #000; padding: 4px 10px; border: 1px solid #333; color: #888; border-radius: 20px; }
+        .overloaded { color: var(--jjk-red) !important; border-color: var(--jjk-red) !important; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+       
+        footer { margin-top: auto; padding: 20px; text-align: center; color: #444; font-size: 11px; border-top: 1px solid #222; width: 100%; }
+        input[type="number"]::-webkit-inner-spin-button { display: none; }
+        /* WATERMARK */
+        .watermark { position: fixed; bottom: 10px; right: 10px; color: rgba(255,255,255,0.2); font-size: 12px; pointer-events: none; z-index: 999; }
+        /* BOTÕES DE ENVIO E CARREGAMENTO */
+        .btn-enviar { background: #ff5722; color: white; border: none; padding: 8px 15px; cursor: pointer; font-family: 'Cinzel'; font-size: 12px; transition: 0.2s; margin-left: 10px; }
+        .btn-enviar:hover { background: #f44336; }
+        .btn-carregar { background: #2196f3; color: white; border: none; padding: 8px 15px; cursor: pointer; font-family: 'Cinzel'; font-size: 12px; transition: 0.2s; margin-left: 10px; }
+        .btn-carregar:hover { background: #1976d2; }
+        /* NOVO: SELECT PARA TREINADO/ MESTRE */
+        .save-select { font-size: 10px; background: #111; color: #ccc; border: none; width: 100%; text-align: center; margin-top: 5px; }
+        /* === NOVOS ESTILOS PARA APTIDÕES === */
+        .aptidoes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .aptidao-item {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 12px;
+            transition: all 0.2s;
+        }
+        .aptidao-item:hover {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 12px rgba(197,160,89,0.15);
+        }
+        .aptidao-item label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #ddd;
+            line-height: 1.4;
+        }
+        .aptidao-item input[type="checkbox"] {
+            margin-top: 3px;
+        }
+        .aptidao-nome {
+            font-weight: bold;
+            color: var(--accent-gold);
+        }
+        .aptidoes-categoria h4 {
+            margin: 35px 0 15px;
+            font-size: 18px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 8px;
+        }
+        /* NOVOS ESTILOS PARA BOTÕES DE AJUSTE */
+        .adjust-btn { background: transparent; border: none; color: #aaa; cursor: pointer; font-size: 16px; padding: 0 5px; }
+        .adjust-btn:hover { color: var(--accent-gold); }
+        /* NOVOS ESTILOS PARA ATAQUES COM PROPRIEDADES */
+        .atk-props { width: 100%; height: 40px; background: transparent; border: none; color: #eee; resize: none; outline: none; font-size: 12px; }
+        /* NOVOS ESTILOS PARA DADOS CUSTOMIZÁVEIS */
+        .custom-dice-section { margin-top: 10px; padding: 10px; background: #111; border: 1px solid #333; }
+        .custom-dice-input { width: 100%; background: #000; border: 1px solid #444; color: white; padding: 5px; margin-bottom: 5px; }
+        .add-custom-btn { background: #5a189a; color: white; border: none; padding: 5px 10px; cursor: pointer; }
+        .add-custom-btn:hover { background: #7b2cbf; }
+        .custom-dice-btn { position: relative; }
+        .remove-custom { position: absolute; top: -5px; right: -5px; background: var(--jjk-red); color: white; border: none; border-radius: 50%; width: 15px; height: 15px; font-size: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="watermark">Créditos: Daniel Ruas e Leonardo ReaL</div>
+<div id="modal-regras" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close" onclick="toggleRules()">✖</button>
+        <h3 class="cinzel">Regras de Combate: Jogadas de Ataque</h3>
+       
+        <p>O teste é comparado contra a <strong>DEFESA (DEF)</strong> do alvo.</p>
+       
+        <p><strong>1. Ataque Corpo a Corpo</strong><br>
+        Usa <strong>Força</strong> (ou Destreza se a arma tiver <em>Fineza</em>).<br>
+        <em>Fórmula:</em> <code>d20 + For + ½ Nível + Treino + Outros</code></p>
+        <p><strong>2. Ataque a Distância</strong><br>
+        Usa <strong>Destreza</strong>. Recebe <em>Desvantagem</em> se além do alcance ou se disparar estando corpo a corpo.<br>
+        <em>Fórmula:</em> <code>d20 + Des + ½ Nível + Treino + Outros</code></p>
+        <p><strong>3. Ataque Amaldiçoado</strong><br>
+        Usa <strong>Inteligência, Sabedoria ou Presença</strong> (conforme Especialização). Você é sempre treinado.<br>
+        <em>Fórmula:</em> <code>d20 + Atributo + ½ Nível + Treino + Outros</code></p>
+       
+        <hr style="border-color:#333">
+       
+        <p><strong>Especiais:</strong></p>
+        <ul>
+            <li><strong>Crítico (20 Nat):</strong> Acerta sempre, dobro de dados de dano.</li>
+            <li><strong>Desastre (1 Nat):</strong> Erra sempre, inimigo ganha Reação.</li>
+            <li><strong>Sequência:</strong> A cada 2 ataques seguidos no mesmo alvo, ele perde -1 DEF (máx -5).</li>
+            <li><strong>Flanco:</strong> Inimigo cercado por aliados opostos recebe -2 DEF.</li>
+        </ul>
+    </div>
+</div>
+<div id="dashboard-view">
+    <div class="dash-header">
+        <h2 class="cinzel">Feiticeiros Jujutsu: <span id="count-feiticeiros">0</span>/15</h2>
+        <button class="btn-novo" onclick="criarNovoFeiticeiro()">+ Novo Feiticeiro</button>
+    </div>
+    <div class="grid-feiticeiros" id="lista-cards"></div>
+</div>
+<div id="sheet-view">
+    <div class="nav-bar">
+        <button class="btn-nav" onclick="voltarAoDashboard()">⬅ Voltar ao Menu</button>
+        <span id="save-status" style="color: #666; font-size: 12px; align-self: center; font-style: italic;"></span>
+        <button class="btn-nav btn-save" onclick="salvarDados(true)">💾 Salvar Alterações</button>
+        <button class="btn-enviar" onclick="salvarFichaComoArquivo()">Salvar Ficha como Arquivo</button>
+        <label for="load-file" class="btn-carregar">Carregar Ficha</label>
+        <input type="file" id="load-file" accept=".json" style="display:none;" onchange="carregarFichaEnviada(event)">
+    </div>
+    <div class="header">
+        <div class="foto-container" onclick="document.getElementById('upload').click()">
+            <img id="avatar" style="display:none">
+            <span id="label-foto" style="color:var(--accent-gold)">FOTO [+]</span>
+            <input type="file" id="upload" hidden onchange="loadImage(event)">
+        </div>
+        <div class="info-geral">
+            <div class="grid-topo">
+                <div class="input-wrap-header"><label>NOME DO PERSONAGEM</label><input type="text" id="val-nome" class="input-line" style="font-weight: bold;"></div>
+                <div class="input-wrap-header"><label>JOGADOR</label><input type="text" id="val-jogador" class="input-line"></div>
+                <div class="input-wrap-header"><label>CAMPANHA</label><input type="text" id="val-campanha" class="input-line"></div>
+            </div>
+            <div class="grid-meio">
+                <div class="input-wrap-header">
+                    <label>ORIGEM</label>
+                    <select id="val-origem" class="input-line" onchange="toggleClanSelect(); recalc();">
+                        <option value="Inato">Inato</option>
+                        <option value="Herdado">Herdado (Clã)</option>
+                        <option value="Derivado">Derivado</option>
+                        <option value="Restringido">Restringido</option>
+                        <option value="Feto">Feto Amaldiçoado</option>
+                        <option value="Sem Técnica">Sem Técnica</option>
+                        <option value="Corpo Mutante">Corpo Mutante</option>
+                    </select>
+                </div>
+                <div class="input-wrap-header" id="wrap-clã" style="display:none">
+                    <label>CLÃ</label>
+                    <select id="val-cla" class="input-line">
+                        <option value="Nenhum">Nenhum</option>
+                        <option value="Gojo">Gojo</option>
+                        <option value="Inumaki">Inumaki</option>
+                        <option value="Kamo">Kamo</option>
+                        <option value="Zenin">Zenin</option>
+                    </select>
+                </div>
+                <div class="input-wrap-header">
+                    <label>ESPECIALIZAÇÃO</label>
+                    <select id="val-especializacao" class="input-line" onchange="recalc();">
+                        <option value="Lutador">Lutador</option>
+                        <option value="Especialista em Combate">Especialista em Combate</option>
+                        <option value="Especialista em Técnica">Especialista em Técnica</option>
+                        <option value="Controlador">Controlador</option>
+                        <option value="Suporte">Suporte</option>
+                        <option value="Restringido">Restringido</option>
+                    </select>
+                </div>
+            </div>
+            <div class="status-grid">
+                <div class="status-box"><div class="status-label">NÍVEL</div><input type="number" id="nivel" value="1" oninput="recalc()"></div>
+                <div class="status-box"><div class="status-label">DEFESA</div><div class="status-val" id="defesa">10</div></div>
+                <div class="status-box"><div class="status-label">TREINO</div><div class="status-val" id="bonus-treino">+2</div></div>
+                <div class="status-box"><div class="status-label">CD TÉCNICA</div><div class="status-val" id="cd-espec">12</div></div>
+                <div class="status-box"><div class="status-label">INICIATIVA</div><div class="status-val" id="iniciativa">+0</div></div>
+                <div class="status-box"><div class="status-label">ATENÇÃO</div><div class="status-val" id="atencao-passiva">10</div></div>
+                <div class="status-box"><div class="status-label">DESLOC.</div><div class="status-val" id="deslocamento">9m</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="sheet-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-geral')">GERAL</button>
+        <button class="tab-btn" onclick="switchTab('tab-combate')">COMBATE & STATUS</button>
+        <button class="tab-btn" onclick="switchTab('tab-habil')">HABILIDADES</button>
+        <button class="tab-btn" onclick="switchTab('tab-shikigami')">SHIKIGAMIS</button>
+        <button class="tab-btn" onclick="switchTab('tab-tech')">TÉCNICAS</button>
+        <button class="tab-btn" onclick="switchTab('tab-cd')">BÔNUS PARA CD</button>
+        <button class="tab-btn" onclick="switchTab('tab-aptidoes')">APTIDÕES</button>
+        <button class="tab-btn" onclick="switchTab('tab-talentos')">TALENTOS</button>
+    </div>
+    <div id="tab-geral" class="tab-content active">
+        <div class="attr-row" id="attr-container"></div>
+        <div class="save-row">
+            <div class="save-card">
+                <div class="status-label">ASTÚCIA (INT)</div><div class="status-val" id="save-astucia">+0</div>
+                <select id="prof-astucia" class="save-select" onchange="recalc()">
+                    <option value="none">Não</option>
+                    <option value="treinado">Treinado</option>
+                    <option value="mestre">Mestre</option>
+                </select>
+            </div>
+            <div class="save-card">
+                <div class="status-label">FORTITUDE (CON)</div><div class="status-val" id="save-fortitude">+0</div>
+                <select id="prof-fortitude" class="save-select" onchange="recalc()">
+                    <option value="none">Não</option>
+                    <option value="treinado">Treinado</option>
+                    <option value="mestre">Mestre</option>
+                </select>
+            </div>
+            <div class="save-card soul">
+                <div class="status-label">INTEGRIDADE (CON)</div><div class="status-val" id="save-integridade">+0</div>
+                <select id="prof-integridade" class="save-select" onchange="recalc()">
+                    <option value="none">Não</option>
+                    <option value="treinado">Treinado</option>
+                    <option value="mestre">Mestre</option>
+                </select>
+            </div>
+            <div class="save-card">
+                <div class="status-label">REFLEXOS (DES)</div><div class="status-val" id="save-reflexos">+0</div>
+                <select id="prof-reflexos" class="save-select" onchange="recalc()">
+                    <option value="none">Não</option>
+                    <option value="treinado">Treinado</option>
+                    <option value="mestre">Mestre</option>
+                </select>
+            </div>
+            <div class="save-card">
+                <div class="status-label">VONTADE (PRE)</div><div class="status-val" id="save-vontade">+0</div>
+                <select id="prof-vontade" class="save-select" onchange="recalc()">
+                    <option value="none">Não</option>
+                    <option value="treinado">Treinado</option>
+                    <option value="mestre">Mestre</option>
+                </select>
+            </div>
+        </div>
+        <div class="main-body">
+            <div class="pericias-panel">
+                <h3 class="cinzel" style="text-align: center; margin-bottom: 20px; font-size: 16px;">Perícias</h3>
+                <table class="pericia-table">
+                    <thead><tr><th width="30">T</th><th width="30">M</th><th>Nome</th><th style="text-align:right;">Total</th></tr></thead>
+                    <tbody id="lista-pericias"></tbody>
+                </table>
+                <div style="margin-top: 20px; background: #000; padding: 10px; border: 1px solid #333;">
+                    <div class="status-label" style="margin-bottom: 10px;">Dados de Vida</div>
+                    <div style="display: flex; align-items: center; justify-content: space-around;">
+                        <div class="status-val" style="font-size: 14px;">Total: <span id="dv-total">1</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="sheet-section" style="border:none; background:none;">
+                <div class="sheet-section">
+                    <div class="sheet-header">ANOTAÇÕES / IDEIAIS</div>
+                    <textarea id="val-notes" class="notes-area" placeholder="Descreva aqui detalhes narrativos, pactos, antecedentes..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-combate" class="tab-content">
+        <div class="bars-section">
+            <div class="bar-wrap">
+                <div class="bar-header"><span>PONTOS DE VIDA (PV)</span>
+                    <div class="inputs-bar">
+                        <button class="adjust-btn" onclick="adjustValue('curr-hp', -1)">≪</button>
+                        <input type="number" id="curr-hp" value="20" oninput="updateBars()"> /
+                        <input type="number" id="max-hp" value="20" oninput="updateBars()">
+                        <button class="adjust-btn" onclick="adjustValue('curr-hp', 1)">≫</button>
+                        <button onclick="calcAuto('hp')" title="Calcular Automático" style="background:none; border:none; color:#555; cursor:pointer;">↺</button>
+                    </div>
+                </div>
+                <div class="progress-bg"><div id="bar-hp" class="progress-fill hp-fill"></div></div>
+            </div>
+            <div class="bar-wrap">
+                <div class="bar-header"><span>PONTOS DE ENERGIA (PE)</span>
+                    <div class="inputs-bar">
+                        <button class="adjust-btn" onclick="adjustValue('curr-pe', -1)">≪</button>
+                        <input type="number" id="curr-pe" value="4" oninput="updateBars()"> /
+                        <input type="number" id="max-pe" value="4" oninput="updateBars()">
+                        <button class="adjust-btn" onclick="adjustValue('curr-pe', 1)">≫</button>
+                        <button onclick="calcAuto('pe')" title="Calcular Automático" style="background:none; border:none; color:#555; cursor:pointer;">↺</button>
+                    </div>
+                </div>
+                <div class="progress-bg"><div id="bar-pe" class="progress-fill en-fill"></div></div>
+            </div>
+            <div class="bar-wrap">
+                <div class="bar-header"><span style="color:var(--soul-purple)">INTEGRIDADE DA ALMA</span>
+                    <div class="inputs-bar">
+                        <button class="adjust-btn" onclick="adjustValue('curr-sl', -1)">≪</button>
+                        <input type="number" id="curr-sl" value="20" oninput="updateBars()"> /
+                        <input type="number" id="max-sl" value="20" oninput="updateBars()">
+                        <button class="adjust-btn" onclick="adjustValue('curr-sl', 1)">≫</button>
+                    </div>
+                </div>
+                <div class="progress-bg"><div id="bar-sl" class="progress-fill sl-fill"></div></div>
+            </div>
+        </div>
+        <div class="acerto-panel">
+            <div class="sheet-header" style="border:none; padding:0; margin-bottom:10px;">
+                CALCULADORA DE ACERTO (D20 + BÔNUS)
+            </div>
+            <div class="acerto-grid">
+                <div class="acerto-card">
+                    <div class="status-label">CORPO A CORPO</div>
+                    <div class="acerto-val" id="total-melee">+0</div>
+                    <div class="acerto-opts">
+                        <label>Treinado? <input type="checkbox" id="chk-train-melee" checked onchange="recalc()"></label>
+                        <label>Arma de Fineza? <input type="checkbox" id="chk-finesse" onchange="recalc()"></label>
+                    </div>
+                </div>
+                <div class="acerto-card">
+                    <div class="status-label">DISTÂNCIA</div>
+                    <div class="acerto-val" id="total-ranged">+0</div>
+                    <div class="acerto-opts">
+                        <label>Treinado? <input type="checkbox" id="chk-train-ranged" checked onchange="recalc()"></label>
+                        <label style="opacity:0.5">Base: DES</label>
+                    </div>
+                </div>
+                <div class="acerto-card" style="border-color: var(--energy-blue);">
+                    <div class="status-label" style="color:var(--energy-blue)">AMALDIÇOADO</div>
+                    <div class="acerto-val" id="total-cursed" style="color:var(--energy-blue)">+0</div>
+                    <div class="acerto-opts">
+                        <label style="opacity:0.5">Sempre Treinado (Sim)</label>
+                        <label>Attr: <span id="lbl-magic-attr">INT</span></label>
+                    </div>
+                </div>
+            </div>
+           
+            <div class="quick-rules">
+                <span class="rule-tag">Flanco: Inimigo -2 DEF</span>
+                <span class="rule-tag">Sequência: -1 DEF/2 atks</span>
+                <span class="rule-tag">Crítico: Dobro de dados</span>
+            </div>
+        </div>
+        <div class="sheet-section">
+            <div class="sheet-header">RESISTÊNCIAS (RDS)</div>
+            <div class="rds-grid" id="rds-container"></div>
+        </div>
+        <div class="sheet-section">
+            <div class="sheet-header">
+                <div>ATAQUES E ARMAS <button class="btn-help" onclick="toggleRules()" title="Ver Regras de Ataque">?</button></div>
+                <span onclick="addRow('atk-body')" style="cursor:pointer; color:#666; font-size: 11px;">[+ ADICIONAR]</span>
+            </div>
+            <table class="skill-table">
+                <thead><tr><th>Arma</th><th width="60">Bônus</th><th width="80">Dado de Dano</th><th width="60">Crit</th><th width="100">Tipo</th><th width="150">Melhorias</th><th>Alcance/Notas</th></tr></thead>
+                <tbody id="atk-body"></tbody>
+            </table>
+        </div>
+        <div class="sheet-section">
+            <div class="sheet-header">
+                INVENTÁRIO
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span id="inv-count-box" class="inv-status">Espaços: <span id="inv-atual">0</span> / <span id="inv-max">8</span></span>
+                    <span onclick="addRow('inv-body')" style="cursor:pointer; color:#666; font-size: 11px;">[+ ADICIONAR]</span>
+                </div>
+            </div>
+            <table class="skill-table">
+                <thead><tr><th>Item</th><th width="60">Slots</th><th>Descrição</th></tr></thead>
+                <tbody id="inv-body"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="tab-habil" class="tab-content">
+        <div class="sheet-section">
+            <div class="sheet-header">HABILIDADES, TALENTOS & PASSIVAS <span onclick="addRow('skl-body')" style="cursor:pointer; color:#666; font-size: 11px;">[+ ADICIONAR]</span></div>
+            <table class="skill-table">
+                <thead><tr><th style="width:30%">Nome</th><th>Efeito / Descrição</th></tr></thead>
+                <tbody id="skl-body"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="tab-shikigami" class="tab-content">
+        <div class="sheet-section">
+            <div class="sheet-header">SHIKIGAMIS <span onclick="addRow('shiki-body')" style="cursor:pointer; color:#666; font-size: 11px;">[+ ADICIONAR]</span></div>
+            <table class="skill-table">
+                <thead><tr><th style="width:20%">Nome</th><th width="60">Grau</th><th>Ações</th><th>Características</th><th>Perícias</th><th width="100">Foto</th></tr></thead>
+                <tbody id="shiki-body"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="tab-tech" class="tab-content">
+        <div class="sheet-section">
+            <div class="sheet-header">TÉCNICAS AMALDIÇOADAS <span onclick="addRow('tech-body')" style="cursor:pointer; color:#666; font-size: 11px;">[+ ADICIONAR]</span></div>
+            <table class="skill-table">
+                <thead><tr><th style="width:20%">Nome</th><th width="60">Custo</th><th width="80">Ação</th><th width="100">Alcance</th><th>Descrição</th></tr></thead>
+                <tbody id="tech-body"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="tab-cd" class="tab-content">
+        <div class="sheet-section">
+            <div class="sheet-header">BÔNUS PARA CD DE TÉCNICAS</div>
+            <div style="padding: 15px; color: #ccc; font-size: 13px;">
+                <p><strong>Base:</strong> 10 + Metade do Nível + Mod. Atributo + Treino</p>
+                <p><strong>Por Especialização:</strong></p>
+                <ul>
+                    <li>Restringido: +2 (nvl 4), +3 (nvl 8), +4 (nvl 16)</li>
+                    <li>Lutador/Combate: +2 a +4 similar</li>
+                    <li>Especialista em Técnica: +2 a +4, +5 no nvl 20</li>
+                </ul>
+                <p><strong>Por Itens:</strong></p>
+                <ul>
+                    <li>Chaveiro Canalizador: +1 CD Amaldiçoada</li>
+                    <li>Encantamentos: Canalizadora (+2 CD Amaldiçoada), Complementar (+2 CD Especialização)</li>
+                </ul>
+                <p><strong>Aumentos Ativos:</strong></p>
+                <ul>
+                    <li>Sobrecarregar: +1 por PE gasto (até Treino)</li>
+                    <li>Feitiço Cruel: +2 (1 PE) ou +4 (2 PE)</li>
+                    <li>Ritual: +2 ou +4 com Potencialização</li>
+                    <li>Domínio: +2 a +10 com Amplificação</li>
+                </ul>
+                <p><strong>Por Origem:</strong> Clã Zenin: +Treino em Feitiço Focado</p>
+                <p><strong>Bônus Personalizados:</strong> <input type="number" id="bonus-cd-custom" value="0" oninput="recalc()" style="width:50px; background:#111; color:white; border:1px solid #444;"></p>
+            </div>
+        </div>
+    </div>
+    <div id="tab-aptidoes" class="tab-content">
+        <div class="sheet-section">
+            <div class="sheet-header">
+                APTIDÕES AMALDIÇOADAS
+                <span style="font-size:11px; color:#888; margin-left:15px;">
+                    Marque as que o personagem possui
+                </span>
+            </div>
+        
+            <div style="padding: 15px;">
+                <!-- Aba de Aura (AU) -->
+                <h4 class="cinzel" style="color:var(--accent-gold); margin:20px 0 10px;">1. Aura (AU)</h4>
+                <div class="aptidoes-grid" id="aptidoes-au"></div>
+
+                <!-- Controle e Leitura (CL) -->
+                <h4 class="cinzel" style="color:var(--accent-gold); margin:30px 0 10px;">2. Controle e Leitura (CL)</h4>
+                <div class="aptidoes-grid" id="aptidoes-cl"></div>
+
+                <!-- Domínio (DOM) -->
+                <h4 class="cinzel" style="color:var(--accent-gold); margin:30px 0 10px;">3. Domínio (DOM)</h4>
+                <div class="aptidoes-grid" id="aptidoes-dom"></div>
+
+                <!-- Barreira (BAR) -->
+                <h4 class="cinzel" style="color:var(--accent-gold); margin:30px 0 10px;">4. Barreira (BAR)</h4>
+                <div class="aptidoes-grid" id="aptidoes-bar"></div>
+
+                <!-- Energia Reversa (ER) -->
+                <h4 class="cinzel" style="color:var(--accent-gold); margin:30px 0 10px;">5. Energia Reversa (ER)</h4>
+                <div class="aptidoes-grid" id="aptidoes-er"></div>
+
+                <!-- Especiais -->
+                <h4 class="cinzel" style="color:var(--accent-gold); margin:30px 0 10px;">6. Aptidões Especiais</h4>
+                <div class="aptidoes-grid" id="aptidoes-esp"></div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-talentos" class="tab-content">
+        <div class="sheet-section">
+            <div class="sheet-header">
+                TALENTOS
+                <span style="font-size:11px; color:#888; margin-left:15px;">
+                    Marque os talentos que o personagem possui
+                </span>
+            </div>
+           
+            <div style="padding: 20px;">
+                <div class="aptidoes-categoria">
+                    <h4 class="cinzel">Talentos Gerais</h4>
+                    <div class="aptidoes-grid" id="talentos-gerais"></div>
+                </div>
+                <div class="aptidoes-categoria">
+                    <h4 class="cinzel">Talentos de Origem</h4>
+                    <div class="aptidoes-grid" id="talentos-origem"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer>
+    Grimório F&M - Hub Jujutsu v1.6 | Créditos: Daniel e Leonardo
+</footer>
+<div class="dice-float" id="dice-container">
+    <div class="dice-log" id="dice-log"></div>
+    <div class="dice-controls" id="default-dice-controls"></div>
+    <div class="custom-dice-section">
+        <input type="text" id="custom-dice-expression" class="custom-dice-input" placeholder="Ex: 4d6+2 ou 1d100+20">
+        <button class="add-custom-btn" onclick="addCustomDice()">Adicionar Dado Custom</button>
+        <div id="custom-dice-controls" class="dice-controls"></div>
+    </div>
+</div>
+<script>
+    // === LISTA COMPLETA DE APTIDÕES ===
+    const APTIDOES = {
+        au: [
+            "Afinidade Ampliada", "Aura Anuladora", "Aura Chamativa", "Aura Controlada",
+            "Aura de Contenção", "Aura do Bastião", "Aura do Comandante", "Aura do Comandante Evoluída",
+            "Aura Drenadora", "Aura Elemental", "Aura Elemental Reforçada", "Absorção Elemental",
+            "Aura Embaçada", "Aura Inofensiva", "Casulo de Energia", "Aura Excessiva",
+            "Concentrar Aura", "Enganação Projetada", "Golpe com Aura", "Transferência de Aura",
+            "Aura Lacerante", "Aura Macabra", "Aura Maciça", "Aura Movediça",
+            "Aura Redirecionadora", "Aura Reforçada", "Aura Impenetrável"
+        ],
+        cl: [
+            "Canalizar em Golpe", "Canalização Avançada", "Canalização Máxima", "Cobrir-se",
+            "Cobertura Avançada", "Estímulo Muscular", "Estímulo Muscular Avançado", "Expandir Aura",
+            "Leitura de Aura", "Leitura Rápida de Energia", "Projetar Energia", "Projeção Avançada",
+            "Projeção Máxima", "Projeção Dividida", "Punho Divergente", "Emoção da Pétala Decadente",
+            "Rastreio Avançado"
+        ],
+        dom: [
+            "Revestimento de Domínio", "Anular Técnica", "Expansão de Domínio Incompleta",
+            "Expansão de Domínio Completa", "Acerto Garantido", "Expansão de Domínio Sem Barreiras",
+            "Modificação Completa"
+        ],
+        bar: [
+            "Técnicas de Barreira", "Paredes Resistentes", "Barreira Rápida", "Cesta Oca de Vime",
+            "Cortina"
+        ],
+        er: [
+            "Energia Reversa", "Cura Amplificada", "Fluxo Constante", "Regeneração Aprimorada",
+            "Liberação de Energia Reversa", "Canalizar Energia Reversa", "Cura em Grupo"
+        ],
+        esp: [
+            "Raio Negro (Kokusen)", "Abençoado pelas Faíscas Negras", "Domínio Simples",
+            "Reversão de Técnica", "Técnica Máxima"
+        ]
+    };
+
+    // === LISTA COMPLETA DE TALENTOS ===
+    const TALENTOS = {
+        gerais: [
+            "Afinidade com Técnica", "Artesão Amaldiçoado", "Ataque Infalível", "Atenção Infalível",
+            "Dedicação Recompensadora", "Favorecido pela Sorte", "Guarda Infalível", "Incremento de Atributo",
+            "Investida Aprimorada", "Mestre das Armas", "Mestre Defensivo", "Perceber Oportunidade",
+            "Provocação Desafiadora", "Resiliência Melhorada", "Saltador Constante", "Técnicas Agressivas de Escudo",
+            "Técnicas de Arremesso", "Técnicas de Reação Rápida", "Técnicas Defensivas de Escudo", "Tempestade de Ideias",
+            "Adepto de Medicina", "Adepto de Briga", "Adepto de Combate", "Adepto de Feitiçaria",
+            "Alma Inquebrável", "Apaziguador de Técnica", "Aptidão Desenvolvida", "Determinado a Viver",
+            "Discurso Motivador", "Especialista em Concussão", "Especialista em Cortes", "Especialista em Perfuração",
+            "Mestre da Criação", "Mestre do Arremesso", "Mestre dos Chicotes", "Movimentos Acrobáticos",
+            "Robustez Aprimorada", "Técnicas de Empunhadura Dupla", "Técnicas de Mobilidade", "Técnicas de Ocultamento",
+            "Técnicas do Sentinela", "Wrestling", "Voto Malevolente"
+        ],
+        origem: [
+            "Familiaridade com Técnica (Inato)", "Manual de Técnica (Herdado)", "Expansão de Reserva (Derivado)",
+            "Quebra de Limites (Derivado)", "Físico Aperfeiçoado (Feto Amaldiçoado)", "Reposisição Sanguínea (Feto Amaldiçoado)",
+            "Estudo Amaldiçoado (Sem Técnica)", "Noção e Preparação (Sem Técnica)"
+        ]
+    };
+
+    let feiticeiros = JSON.parse(localStorage.getItem('jjk_fichas')) || [];
+    let currentId = null;
+    const ATRIBUTOS = ['FOR', 'DES', 'CON', 'INT', 'SAB', 'PRE'];
+    const RDS_LIST = ['COR','IMP','PER','CON','QUE','CHO','SON','ENE','PSI','RAD','NEC','VEN'];
+    const PERICIAS = [
+        { n: 'Atletismo', a: 'FOR' }, { n: 'Acrobacia', a: 'DES' }, { n: 'Furtividade', a: 'DES' }, { n: 'Prestidigitação', a: 'DES' },
+        { n: 'Feitiçaria', a: 'INT' }, { n: 'História', a: 'INT' }, { n: 'Investigação', a: 'INT' }, { n: 'Ofício', a: 'INT' }, { n: 'Tecnologia', a: 'INT' }, { n: 'Teologia', a: 'INT' },
+        { n: 'Direção', a: 'SAB' }, { n: 'Intuição', a: 'SAB' }, { n: 'Medicina', a: 'SAB' }, { n: 'Ocultismo', a: 'SAB' }, { n: 'Percepção', a: 'SAB' }, { n: 'Sobrevivência', a: 'SAB' },
+        { n: 'Enganação', a: 'PRE' }, { n: 'Intimidação', a: 'PRE' }, { n: 'Performance', a: 'PRE' }, { n: 'Persuasão', a: 'PRE' }
+    ];
+    /* --- TAB SYSTEM --- */
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+       
+        document.getElementById(tabId).classList.add('active');
+        document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
+    }
+    function toggleRules() {
+        const el = document.getElementById('modal-regras');
+        el.style.display = (el.style.display === 'flex') ? 'none' : 'flex';
+    }
+    function toggleClanSelect() {
+        const origem = document.getElementById('val-origem').value;
+        document.getElementById('wrap-clã').style.display = (origem === 'Herdado') ? 'flex' : 'none';
+    }
+    function init() {
+        const attrCont = document.getElementById('attr-container');
+        attrCont.innerHTML = "";
+        ATRIBUTOS.forEach(a => {
+            attrCont.innerHTML += `
+                <div class="attr-card">
+                    <div class="cinzel" style="font-size:12px;color:#666">${a}</div>
+                    <input type="number" id="v-${a}" value="10" class="attr-input" oninput="recalc()">
+                    <span id="m-${a}" class="attr-mod">+0</span>
+                    <input type="number" id="bonus-${a}" value="0" style="width:50px; margin-top:5px; background:#111; color:white; border:1px solid #444;" oninput="recalc()" title="Bônus Manual">
+                </div>`;
+        });
+        const perList = document.getElementById('lista-pericias');
+        perList.innerHTML = "";
+        PERICIAS.forEach((p, i) => {
+            perList.innerHTML += `
+                <tr>
+                    <td><input type="checkbox" class="t-check" id="chk-t-${i}" onchange="recalc()"></td>
+                    <td><input type="checkbox" class="m-check" id="chk-m-${i}" onchange="recalc()"></td>
+                    <td style="color:#ccc">${p.n}<span class="attr-tag">(${p.a})</span></td>
+                    <td style="text-align:right;font-weight:bold;color:white" id="p-total-${i}">+0</td>
+                </tr>`;
+        });
+        const rdsCont = document.getElementById('rds-container');
+        rdsCont.innerHTML = "";
+        RDS_LIST.forEach((r, i) => {
+            rdsCont.innerHTML += `<div class="rds-item"><label>${r}</label><input type="number" id="rd-${i}" value="0"></div>`;
+        });
+        // Inicializar Aptidões Amaldiçoadas
+        Object.keys(APTIDOES).forEach(categoria => {
+            const container = document.getElementById(`aptidoes-${categoria}`);
+            if (!container) return;
+           
+            container.innerHTML = "";
+            APTIDOES[categoria].forEach(nome => {
+                const div = document.createElement('div');
+                div.className = 'aptidao-item';
+                div.innerHTML = `
+                    <label>
+                        <input type="checkbox" class="apt-check" data-cat="${categoria}" data-nome="${nome.replace(/"/g, '&quot;')}">
+                        <span><span class="aptidao-nome">${nome}</span></span>
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+        });
+        // Inicializar Talentos
+        Object.keys(TALENTOS).forEach(categoria => {
+            const container = document.getElementById(`talentos-${categoria}`);
+            if (!container) return;
+           
+            container.innerHTML = "";
+            TALENTOS[categoria].forEach(nome => {
+                const div = document.createElement('div');
+                div.className = 'aptidao-item'; // Reuse style
+                div.innerHTML = `
+                    <label>
+                        <input type="checkbox" class="tal-check" data-cat="${categoria}" data-nome="${nome.replace(/"/g, '&quot;')}">
+                        <span><span class="aptidao-nome">${nome}</span></span>
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+        });
+        // Inicializar Dados Default e Custom
+        initDiceControls();
+        renderDashboard();
+    }
+    function initDiceControls() {
+        const defaultDice = [4, 6, 8, 10, 12, 20, 100];
+        const defaultContainer = document.getElementById('default-dice-controls');
+        defaultContainer.innerHTML = "";
+        defaultDice.forEach(d => {
+            const btn = document.createElement('button');
+            btn.className = 'dice-btn';
+            btn.textContent = `d${d}`;
+            btn.onclick = () => roll(`1d${d}`);
+            defaultContainer.appendChild(btn);
+        });
+        loadCustomDice();
+    }
+    function addCustomDice() {
+        const expression = document.getElementById('custom-dice-expression').value.trim();
+        if (expression) {
+            const customDice = JSON.parse(localStorage.getItem(`custom_dice_${currentId}`)) || [];
+            customDice.push(expression);
+            localStorage.setItem(`custom_dice_${currentId}`, JSON.stringify(customDice));
+            document.getElementById('custom-dice-expression').value = '';
+            loadCustomDice();
+        }
+    }
+    function loadCustomDice() {
+        const customContainer = document.getElementById('custom-dice-controls');
+        customContainer.innerHTML = "";
+        const customDice = JSON.parse(localStorage.getItem(`custom_dice_${currentId}`)) || [];
+        customDice.forEach((exp, index) => {
+            const btnWrap = document.createElement('div');
+            btnWrap.className = 'custom-dice-btn';
+            const btn = document.createElement('button');
+            btn.className = 'dice-btn';
+            btn.textContent = exp;
+            btn.onclick = () => roll(exp);
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-custom';
+            removeBtn.textContent = 'x';
+            removeBtn.onclick = () => removeCustomDice(index);
+            btnWrap.appendChild(btn);
+            btnWrap.appendChild(removeBtn);
+            customContainer.appendChild(btnWrap);
+        });
+    }
+    function removeCustomDice(index) {
+        const customDice = JSON.parse(localStorage.getItem(`custom_dice_${currentId}`)) || [];
+        customDice.splice(index, 1);
+        localStorage.setItem(`custom_dice_${currentId}`, JSON.stringify(customDice));
+        loadCustomDice();
+    }
+    function renderDashboard() {
+        const grid = document.getElementById('lista-cards');
+        const count = document.getElementById('count-feiticeiros');
+        grid.innerHTML = "";
+        count.innerText = feiticeiros.length;
+        feiticeiros.forEach((f, index) => {
+            let img = f.foto || 'https://via.placeholder.com/110x140/000/333?text=Sem+Foto';
+            grid.innerHTML += `
+            <div class="card-feiticeiro">
+                <button class="btn-delete" onclick="deletarFeiticeiro(event, ${index})">✖</button>
+                <img src="${img}" class="card-img">
+                <div class="card-info">
+                    <div>
+                        <h3 class="card-name">${f.nome}</h3>
+                        <p class="card-class">${f.especializacao || 'Estudante'}</p>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end">
+                        <span class="card-date">Reg: ${f.dataReg}</span>
+                        <button class="btn-acessar" onclick="abrirFicha(${index})">Acessar Ficha</button>
+                    </div>
+                </div>
+            </div>`;
+        });
+    }
+    function criarNovoFeiticeiro() {
+        if(feiticeiros.length >= 15) return alert("Limite de feiticeiros atingido!");
+        const novo = {
+            nome: "Novo Feiticeiro",
+            origem: "Inato",
+            especializacao: "Lutador",
+            cla: "Nenhum",
+            foto: "",
+            dataReg: new Date().toLocaleDateString('pt-BR'),
+            dados: {}
+        };
+        feiticeiros.push(novo);
+        salvarStorage();
+        renderDashboard();
+    }
+    function deletarFeiticeiro(e, index) {
+        e.stopPropagation();
+        if(confirm("Deseja exorcizar este feiticeiro permanentemente?")) {
+            feiticeiros.splice(index, 1);
+            salvarStorage();
+            renderDashboard();
+        }
+    }
+    function abrirFicha(index) {
+        currentId = index;
+        const f = feiticeiros[index];
+        const dados = f.dados || {};
+        // Limpar tabelas
+        document.getElementById('atk-body').innerHTML = "";
+        document.getElementById('skl-body').innerHTML = "";
+        document.getElementById('inv-body').innerHTML = "";
+        document.getElementById('tech-body').innerHTML = "";
+        document.getElementById('shiki-body').innerHTML = "";
+        // Carregar Inputs Básicos
+        document.getElementById('val-nome').value = f.nome;
+        document.getElementById('val-origem').value = f.origem || "Inato";
+        document.getElementById('val-especializacao').value = f.especializacao || "Lutador";
+        document.getElementById('val-cla').value = f.cla || "Nenhum";
+       
+        toggleClanSelect();
+        const imgEl = document.getElementById('avatar');
+        if(f.foto) { imgEl.src = f.foto; imgEl.style.display = 'block'; document.getElementById('label-foto').style.display = 'none'; }
+        else { imgEl.style.display = 'none'; document.getElementById('label-foto').style.display = 'block'; }
+        ATRIBUTOS.forEach(a => { 
+            if(dados[`v-${a}`]) document.getElementById(`v-${a}`).value = dados[`v-${a}`]; 
+            if(dados[`bonus-${a}`]) document.getElementById(`bonus-${a}`).value = dados[`bonus-${a}`];
+        });
+        // Loop Genérico (Agora carrega checkboxes corretamente)
+        for (const [key, value] of Object.entries(dados)) {
+            const el = document.getElementById(key);
+            if(el) {
+                if(el.type === 'checkbox') el.checked = value;
+                else if(el.tagName === 'SELECT') el.value = value;
+                else el.value = value;
+            }
+        }
+        // Carregar Listas Dinâmicas
+        if(dados.atks) dados.atks.forEach(row => addRow('atk-body', row)); else for(let i=0; i<3; i++) addRow('atk-body');
+        if(dados.inv) dados.inv.forEach(row => addRow('inv-body', row)); else for(let i=0; i<4; i++) addRow('inv-body');
+        if(dados.skls) dados.skls.forEach(row => addRow('skl-body', row)); else for(let i=0; i<4; i++) addRow('skl-body');
+        if(dados.techs) dados.techs.forEach(row => addRow('tech-body', row)); else for(let i=0; i<4; i++) addRow('tech-body');
+        if(dados.shikis) dados.shikis.forEach(row => addRow('shiki-body', row)); else for(let i=0; i<4; i++) addRow('shiki-body');
+        // Resetar todas as checkboxes de aptidões
+        document.querySelectorAll('.apt-check').forEach(chk => chk.checked = false);
+        // Carregar aptidões salvas
+        if (dados.aptidoes) {
+            Object.keys(dados.aptidoes).forEach(cat => {
+                (dados.aptidoes[cat] || []).forEach(nome => {
+                    const selector = `.apt-check[data-cat="${cat}"][data-nome="${nome.replace(/"/g, '&quot;')}"]`;
+                    const chk = document.querySelector(selector);
+                    if (chk) chk.checked = true;
+                });
+            });
+        }
+        // Resetar todas as checkboxes de talentos
+        document.querySelectorAll('.tal-check').forEach(chk => chk.checked = false);
+        // Carregar talentos salvas
+        if (dados.talentos) {
+            Object.keys(dados.talentos).forEach(cat => {
+                (dados.talentos[cat] || []).forEach(nome => {
+                    const selector = `.tal-check[data-cat="${cat}"][data-nome="${nome.replace(/"/g, '&quot;')}"]`;
+                    const chk = document.querySelector(selector);
+                    if (chk) chk.checked = true;
+                });
+            });
+        }
+        // Recarregar dados customizados por ficha
+        loadCustomDice();
+        // Views
+        document.getElementById('dashboard-view').style.display = 'none';
+        document.getElementById('sheet-view').style.display = 'block';
+        document.getElementById('dice-container').style.display = 'flex';
+       
+        // Reset Tab
+        switchTab('tab-geral');
+        document.querySelectorAll('.tab-btn')[0].click();
+        recalc();
+    }
+    function voltarAoDashboard() {
+        salvarDados(false);
+        document.getElementById('sheet-view').style.display = 'none';
+        document.getElementById('dice-container').style.display = 'none';
+        document.getElementById('dashboard-view').style.display = 'block';
+        renderDashboard();
+    }
+    function salvarDados(mostrarMsg) {
+        if(currentId === null) return;
+        const f = feiticeiros[currentId];
+       
+        f.nome = document.getElementById('val-nome').value || "Sem Nome";
+        f.origem = document.getElementById('val-origem').value;
+        f.especializacao = document.getElementById('val-especializacao').value;
+        f.cla = document.getElementById('val-cla').value;
+        f.foto = document.getElementById('avatar').src;
+        if(f.foto.includes(window.location.href)) f.foto = "";
+        f.dados = {};
+        ATRIBUTOS.forEach(a => { 
+            f.dados[`v-${a}`] = document.getElementById(`v-${a}`).value; 
+            f.dados[`bonus-${a}`] = document.getElementById(`bonus-${a}`).value;
+        });
+       
+        ['nivel', 'curr-hp', 'max-hp', 'curr-pe', 'max-pe', 'curr-sl', 'max-sl',
+         'val-jogador', 'val-campanha', 'val-notes',
+         'chk-finesse', 'chk-train-melee', 'chk-train-ranged', 'bonus-cd-custom', // NOVO: Bônus custom CD
+         'prof-astucia', 'prof-fortitude', 'prof-integridade', 'prof-reflexos', 'prof-vontade' // NOVO: Proficiências em TR
+        ].forEach(id => {
+            const el = document.getElementById(id);
+            if(el) {
+                if(el.type === 'checkbox') f.dados[id] = el.checked;
+                else f.dados[id] = el.value;
+            }
+        });
+        PERICIAS.forEach((p, i) => {
+            f.dados[`chk-t-${i}`] = document.getElementById(`chk-t-${i}`).checked;
+            f.dados[`chk-m-${i}`] = document.getElementById(`chk-m-${i}`).checked;
+        });
+        RDS_LIST.forEach((r, i) => f.dados[`rd-${i}`] = document.getElementById(`rd-${i}`).value);
+       
+        f.dados.atks = getTableData('atk-body');
+        f.dados.skls = getTableData('skl-body');
+        f.dados.techs = getTableData('tech-body');
+        f.dados.inv = getTableData('inv-body');
+        f.dados.shikis = getTableData('shiki-body');
+        // Salvar Aptidões
+        f.dados.aptidoes = {};
+        document.querySelectorAll('.apt-check:checked').forEach(chk => {
+            const cat = chk.dataset.cat;
+            const nome = chk.dataset.nome;
+            if (!f.dados.aptidoes[cat]) f.dados.aptidoes[cat] = [];
+            f.dados.aptidoes[cat].push(nome);
+        });
+        // Salvar Talentos
+        f.dados.talentos = {};
+        document.querySelectorAll('.tal-check:checked').forEach(chk => {
+            const cat = chk.dataset.cat;
+            const nome = chk.dataset.nome;
+            if (!f.dados.talentos[cat]) f.dados.talentos[cat] = [];
+            f.dados.talentos[cat].push(nome);
+        });
+        salvarStorage();
+        if(mostrarMsg) {
+            const status = document.getElementById('save-status');
+            status.innerText = "Salvo com sucesso!";
+            setTimeout(() => status.innerText = "", 2000);
+        }
+    }
+    function getTableData(tbodyId) {
+        const rows = document.getElementById(tbodyId).querySelectorAll('tr');
+        let data = [];
+        rows.forEach(tr => {
+            let rowData = [];
+            tr.querySelectorAll('input, textarea').forEach(input => rowData.push(input.value));
+            if(tbodyId === 'shiki-body') {
+                rowData.push(tr.querySelector('.shiki-img').src || '');
+            }
+            if(tbodyId === 'atk-body') {
+                rowData.push(tr.querySelector('.atk-props').value); // Adicionar melhorias
+            }
+            data.push(rowData);
+        });
+        return data;
+    }
+    function salvarStorage() { localStorage.setItem('jjk_fichas', JSON.stringify(feiticeiros)); }
+    function addRow(id, values = []) {
+        const tr = document.createElement('tr');
+        let cols = 0;
+        let isTextArea = false;
+        if (id === 'atk-body') cols = 7; // Adicionado coluna para Melhorias
+        else if (id === 'inv-body') cols = 3;
+        else if (id === 'skl-body') { cols = 2; isTextArea = true; }
+        else if (id === 'tech-body') { cols = 5; isTextArea = true; }
+        else if (id === 'shiki-body') { cols = 6; isTextArea = true; } // Para Shikigamis: Nome, Grau, Ações, Características, Perícias, Foto
+        let html = '';
+        for(let i=0; i<cols; i++) {
+            let val = values[i] || '';
+            let oninput = (id === 'inv-body' && i === 1) ? 'oninput="recalc()"' : '';
+           
+            if (id === 'shiki-body' && i === 5) {
+                html += `<td><div style="display:flex;align-items:center;"><img class="shiki-img" src="${val}" style="width:50px;height:50px;object-fit:cover;border:1px solid #333;margin:5px;"><button onclick="this.nextSibling.click()">Upload</button><input type="file" hidden onchange="loadShikiImage(this)"></div></td>`;
+            } else if (id === 'atk-body' && i === 5) {
+                html += `<td><textarea class="atk-props">${val}</textarea></td>`;
+            } else if (isTextArea && i >= 2 && i < cols - (id === 'shiki-body' ? 1 : 0)) {
+                html += `<td><textarea ${oninput}>${val}</textarea></td>`;
+            } else {
+                html += `<td><input type="text" value="${val}" ${oninput}></td>`;
+            }
+        }
+        tr.innerHTML = html;
+        document.getElementById(id).appendChild(tr);
+    }
+    function loadShikiImage(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                input.previousSibling.previousSibling.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+    function adjustValue(id, delta) {
+        const el = document.getElementById(id);
+        el.value = parseInt(el.value) + delta;
+        updateBars();
+        recalc();
+    }
+    /* --- CÁLCULOS AUTOMÁTICOS --- */
+    function recalc() {
+        const nivel = parseInt(document.getElementById('nivel').value) || 1;
+        const metNivel = Math.floor(nivel / 2);
+        let treino = 2;
+        if (nivel >= 5) treino = 3;
+        if (nivel >= 9) treino = 4;
+        if (nivel >= 13) treino = 5;
+        if (nivel >= 17) treino = 6;
+        document.getElementById('bonus-treino').innerText = "+" + treino;
+        let mods = {};
+        ATRIBUTOS.forEach(a => {
+            let v = parseInt(document.getElementById(`v-${a}`).value) || 10;
+            let bonus = parseInt(document.getElementById(`bonus-${a}`).value) || 0;
+            let m = Math.floor((v-10)/2) + bonus; mods[a] = m;
+            document.getElementById(`m-${a}`).innerText = (m >= 0 ? "+" : "") + m;
+        });
+        // INVENTÁRIO
+        let forMod = mods['FOR'];
+        let maxSlots = 8 + (forMod * 2);
+        if (forMod < 0) maxSlots = 8 - 2;
+       
+        let invAtual = 0;
+        document.querySelectorAll('#inv-body tr').forEach(tr => {
+            let val = tr.querySelectorAll('input')[1].value;
+            invAtual += parseFloat(val.replace(',', '.')) || 0;
+        });
+        document.getElementById('inv-atual').innerText = invAtual;
+        document.getElementById('inv-max').innerText = maxSlots;
+        let overloaded = invAtual > maxSlots;
+        const invBox = document.getElementById('inv-count-box');
+        if(overloaded) invBox.classList.add('overloaded'); else invBox.classList.remove('overloaded');
+        // BÔNUS GERAIS
+        let defBase = 10 + mods['DES'] + metNivel;
+        let deslocBase = 9;
+        const espec = document.getElementById('val-especializacao').value;
+        const origem = document.getElementById('val-origem').value;
+        if(espec === "Restringido" || origem === "Restringido") deslocBase += 3;
+        if(overloaded) { defBase -= 5; deslocBase -= 4.5; }
+        document.getElementById('defesa').innerText = defBase;
+        document.getElementById('deslocamento').innerText = Math.max(0, deslocBase) + "m";
+        document.getElementById('iniciativa').innerText = fmt(mods['DES']);
+        document.getElementById('dv-total').innerText = nivel;
+        // NOVO: CÁLCULO DE RESISTÊNCIAS COM PROFICIÊNCIA
+        const saves = {
+            astucia: { attr: 'INT', id: 'save-astucia', prof: document.getElementById('prof-astucia').value },
+            fortitude: { attr: 'CON', id: 'save-fortitude', prof: document.getElementById('prof-fortitude').value },
+            integridade: { attr: 'CON', id: 'save-integridade', prof: document.getElementById('prof-integridade').value },
+            reflexos: { attr: 'DES', id: 'save-reflexos', prof: document.getElementById('prof-reflexos').value },
+            vontade: { attr: 'PRE', id: 'save-vontade', prof: document.getElementById('prof-vontade').value }
+        };
+        for (const key in saves) {
+            let base = mods[saves[key].attr] + metNivel;
+            if (saves[key].prof === 'treinado') base += treino;
+            else if (saves[key].prof === 'mestre') base += Math.floor(treino * 1.5);
+            document.getElementById(saves[key].id).innerText = fmt(base);
+        }
+        let bonusPercepcao = 0;
+        PERICIAS.forEach((p, i) => {
+            let tCheck = document.getElementById(`chk-t-${i}`);
+            let mCheck = document.getElementById(`chk-m-${i}`);
+            let total = mods[p.a] + metNivel;
+            if(mCheck.checked) { tCheck.checked = true; total += Math.floor(treino * 1.5); } else if(tCheck.checked) { total += treino; }
+            document.getElementById(`p-total-${i}`).innerText = fmt(total);
+            if(p.n === 'Percepção') bonusPercepcao = total;
+        });
+        document.getElementById('atencao-passiva').innerText = 10 + bonusPercepcao;
+        // NOVO: CÁLCULO AVANÇADO DE CD COM BÔNUS
+        let maxAtributoTecnica = Math.max(mods['INT'], mods['PRE'], mods['SAB']);
+        let cdBase = 10 + maxAtributoTecnica + treino + Math.floor(nivel/20);
+        // Bônus por Especialização
+        let bonusEspec = 0;
+        if (espec === 'Restringido') {
+            if (nivel >= 16) bonusEspec = 4;
+            else if (nivel >= 8) bonusEspec = 3;
+            else if (nivel >= 4) bonusEspec = 2;
+        } else if (espec === 'Lutador' || espec === 'Especialista em Combate') {
+            // Similar ao Restringido
+            if (nivel >= 16) bonusEspec = 4;
+            else if (nivel >= 8) bonusEspec = 3;
+            else if (nivel >= 4) bonusEspec = 2;
+        } else if (espec === 'Especialista em Técnica') {
+            if (nivel >= 20) bonusEspec = 5;
+            else if (nivel >= 16) bonusEspec = 4;
+            else if (nivel >= 8) bonusEspec = 3;
+            else if (nivel >= 4) bonusEspec = 2;
+        }
+        // Bônus por Origem (ex: Zenin)
+        let bonusOrigem = 0;
+        if (origem === 'Herdado' && f.cla === 'Zenin') bonusOrigem = treino; // Para Feitiço Focado
+        // Bônus Custom
+        let bonusCustom = parseInt(document.getElementById('bonus-cd-custom').value) || 0;
+        // Total CD
+        let cdTotal = cdBase + bonusEspec + bonusOrigem + bonusCustom;
+        document.getElementById('cd-espec').innerText = cdTotal;
+        updateBars();
+        // --- NOVO: CALCULADORA DE ACERTO ---
+        const isFinesse = document.getElementById('chk-finesse').checked;
+        const isTrainMelee = document.getElementById('chk-train-melee').checked;
+        const isTrainRanged = document.getElementById('chk-train-ranged').checked;
+        // 1. Corpo a Corpo
+        let attrMelee = isFinesse ? mods['DES'] : mods['FOR'];
+        let bonusMelee = attrMelee + metNivel + (isTrainMelee ? treino : 0);
+        document.getElementById('total-melee').innerText = fmt(bonusMelee);
+        // 2. Distância
+        let bonusRanged = mods['DES'] + metNivel + (isTrainRanged ? treino : 0);
+        document.getElementById('total-ranged').innerText = fmt(bonusRanged);
+        // 3. Amaldiçoado
+        let maxMental = Math.max(mods['INT'], mods['SAB'], mods['PRE']);
+        let bonusCursed = maxMental + metNivel + treino;
+        document.getElementById('total-cursed').innerText = fmt(bonusCursed);
+       
+        // Label do atributo
+        let labelAttr = "INT";
+        if(mods['SAB'] >= mods['INT'] && mods['SAB'] >= mods['PRE']) labelAttr = "SAB";
+        if(mods['PRE'] >= mods['INT'] && mods['PRE'] >= mods['SAB']) labelAttr = "PRE";
+        document.getElementById('lbl-magic-attr').innerText = labelAttr;
+    }
+    function fmt(n) { return (n >= 0 ? "+" : "") + n; }
+    function updateBars() {
+        ['hp', 'pe', 'sl'].forEach(id => {
+            let curr = parseFloat(document.getElementById('curr-'+id).value) || 0;
+            let max = parseFloat(document.getElementById('max-'+id).value) || 1;
+            let pct = (curr / max) * 100;
+            document.getElementById('bar-'+id).style.width = Math.max(0, Math.min(pct, 100)) + "%";
+        });
+    }
+    function calcAuto(type) {
+        const n = parseInt(document.getElementById('nivel').value) || 1;
+        const con = Math.floor((parseInt(document.getElementById('v-CON').value)-10)/2);
+        const int = Math.floor((parseInt(document.getElementById('v-INT').value)-10)/2);
+        const sab = Math.floor((parseInt(document.getElementById('v-SAB').value)-10)/2);
+        const pre = Math.floor((parseInt(document.getElementById('v-PRE').value)-10)/2);
+       
+        const espec = document.getElementById('val-especializacao').value;
+        const cla = document.getElementById('val-cla').value;
+        const origem = document.getElementById('val-origem').value;
+        if(type === 'hp') {
+            let base = 10; let porLvl = 5;
+            if(espec === "Lutador" || espec === "Especialista em Combate") { base = 12; porLvl = 6; }
+            if(espec === "Restringido") { base = 16; porLvl = 8; }
+            let totalHp = base + con + ((n-1)*(porLvl + con));
+            if(origem === "Herdado" && cla === "Kamo") totalHp += n;
+            document.getElementById('max-hp').value = totalHp; document.getElementById('curr-hp').value = totalHp;
+        } else {
+            let basePe = 4; let porLvlPe = 2; let modAtr = Math.max(int, sab, pre);
+            if(espec === "Especialista em Técnica") { basePe = 6; porLvlPe = 6; }
+            if(espec === "Controlador" || espec === "Suporte") { basePe = 5; porLvlPe = 5; }
+            if(espec === "Lutador" || espec === "Especialista em Combate") { basePe = 4; porLvlPe = 4; }
+            if(espec === "Restringido") { basePe = 4; porLvlPe = 4; }
+            let totalPe = basePe + modAtr + ((n-1)*(porLvlPe + modAtr));
+            if(origem === "Herdado" && cla === "Gojo") totalPe += Math.floor(n/2);
+            document.getElementById('max-pe').value = totalPe; document.getElementById('curr-pe').value = totalPe;
+        }
+        updateBars();
+    }
+    /* --- DADOS OTIMIZADOS --- */
+    function roll(expression) {
+        const log = document.getElementById('dice-log');
+        let total = 0;
+        let details = [];
+        // Parsear expressão como "NdM + K" ou "NdM"
+        const match = expression.match(/^(\d+)d(\d+)([+-]\d+)?$/);
+        if (match) {
+            const numDice = parseInt(match[1]) || 1;
+            const sides = parseInt(match[2]);
+            const modifier = parseInt(match[3]) || 0;
+            for (let i = 0; i < numDice; i++) {
+                const res = Math.floor(Math.random() * sides) + 1;
+                total += res;
+                details.push(res);
+            }
+            total += modifier;
+            let cor = "white";
+            if (sides === 20 && details[0] === 20) cor = "log-crit";
+            if (sides === 20 && details[0] === 1) cor = "log-fumble";
+           
+            const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+           
+            const entry = `<div class="log-entry">[${time}] Rolou <strong>${expression}</strong>: <span class="${cor}" style="font-size:14px; font-weight:bold">${total} (${details.join('+')}${modifier !== 0 ? (modifier > 0 ? '+' : '') + modifier : ''})</span></div>`;
+           
+            log.innerHTML += entry;
+            log.scrollTop = log.scrollHeight; // Auto-scroll
+        } else {
+            alert("Expressão inválida. Use formato como '4d6+2' ou '1d100+20'");
+        }
+    }
+   
+    function loadImage(e) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const img = document.getElementById('avatar');
+            img.src = event.target.result;
+            img.style.display = 'block';
+            document.getElementById('label-foto').style.display = 'none';
+        }
+        if(file) reader.readAsDataURL(file);
+    }
+    /* --- ENVIO E CARREGAMENTO DE FICHAS --- */
+    function salvarFichaComoArquivo() {
+        salvarDados(false); // Salva antes de enviar
+        const f = feiticeiros[currentId];
+        const blob = new Blob([JSON.stringify(f)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${f.nome}.json`;
+        a.click();
+    }
+    function carregarFichaEnviada(e) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const loadedData = JSON.parse(event.target.result);
+            feiticeiros.push(loadedData);
+            salvarStorage();
+            renderDashboard();
+            alert("Ficha carregada com sucesso!");
+        };
+        if(file) reader.readAsText(file);
+    }
+    window.onload = init;
+</script>
+</body>
+</html>
